@@ -25,7 +25,7 @@
     "@napi-rs/canvas": "^1.1.1",
     "axios": "^1.21.1",
     "json2iob": "^2.6.28",
-    "mqtt": "^5.16.1"
+    "mqtt": "^5.17.0"
   },
   "devDependencies": {
     "@alcalzone/release-script": "^5.2.1",
