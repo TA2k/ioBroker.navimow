@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "navimow",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "news": {
+      "1.3.0": {
+        "en": "On the \"Health\" page of admin 8.4.0 and later, the adapter tells why it is not working: no login, or a login that could not be renewed and has to be done again",
+        "de": "Auf der Seite „Health“ von Admin 8.4.0 und neuer sagt der Adapter, warum er nicht arbeitet: keine Anmeldung, oder eine Anmeldung, die sich nicht erneuern ließ und neu gemacht werden muss",
+        "ru": "На странице «Здоровье» в версии admin 8.4.0 и более поздних версиях адаптер сообщает, почему он не работает: нет входа в систему или логин, который не удалось возобновить, и его нужно повторить",
+        "pt": "Na página «Saúde» do admin 8.4.0 e posterior, o adaptador indica porque não funciona: sem início de sessão, ou um início de sessão que não pôde ser renovado e tem de ser feito novamente",
+        "nl": "Op de pagina „Gezondheid” van admin 8.4.0 en hoger geeft de adapter aan waarom de adapter niet werkt: geen aanmelding, of een aanmelding die niet kon worden verlengd en opnieuw moet worden gedaan",
+        "fr": "Sur la page « Santé » d’admin 8.4.0 et versions ultérieures, l’adaptateur indique pourquoi il ne fonctionne pas : aucune connexion, ou une connexion qui n’a pas pu être renouvelée et doit être refaite",
+        "it": "Nella pagina «Salute» di admin 8.4.0 e successive, l’adattatore indica perché non funziona: nessun accesso, oppure un accesso che non è stato possibile rinnovare e va ripetuto",
+        "es": "En la página «Salud» de Admin 8.4.0 y versiones posteriores, el adaptador indica por qué no funciona: sin inicio de sesión o un inicio que no se puede renovar y hay que volver a hacerlo",
+        "pl": "Na stronie „Zdrowie” administratora 8.4.0 i nowszych wersji adapter informuje, dlaczego nie działa: brak logowania lub login, którego nie można odnowić i należy go wykonać ponownie",
+        "uk": "На сторінці «Здоров'я» адміністратора 8.4.0 і пізніших версій адаптер розповідає, чому він не працює: немає логіна, або логін, який не вдалося відновити і його потрібно зробити знову",
+        "zh-cn": "在 admin 8.4.0 及更高版本的“运行状况”页面上，适配器会说明其无法工作的原因：未登录，或登录无法续期、需要重新登录"
+      },
       "1.2.0": {
         "en": "A refused authorization code and a stored token without access token now say what to do: open the login link again, log in and paste the new URL\nThe settings page refuses a pasted URL without `?code=` and shows whether the instance is connected\nThe battery level gets the role `value.battery`, so vis widgets and the type detector recognise it. Existing states are updated on the next start\nA command the cloud cannot deliver to the mower (for example `transientError`) is logged as an error only, no longer followed by \"sent successfully\"",
         "de": "Ein abgelehnter Autorisierungscode und ein gespeichertes Token ohne Zugriffstoken sagen jetzt, was zu tun ist: Login-Link erneut öffnen, anmelden und die neue URL einfügen\nDie Einstellungsseite lehnt eine eingefügte URL ohne `?code=` ab und zeigt, ob die Instanz verbunden ist\nDer Akkustand erhält die Rolle `value.battery`, sodass vis-Widgets und der Typ-Detektor ihn erkennen. Bestehende Datenpunkte werden beim nächsten Start aktualisiert\nEin Befehl, den die Cloud nicht an den Mäher zustellen kann (zum Beispiel `transientError`), wird nur noch als Fehler protokolliert und nicht mehr zusätzlich als „sent successfully“",
@@ -80,19 +93,6 @@
         "pl": "Dodaj temat lokalizacji MQTT z śledzeniem pozycji w czasie rzeczywistym\nObsługa tematu Generic MQTT poprzez subskrypcję dzikiej karty",
         "uk": "Додати тему розташування MQTT з відстеженням позиції в режимі реального часу\nГенетичні MQTT теми обробки через підписку на дику картку",
         "zh-cn": "添加带有实时位置跟踪的 MQTT 位置主题\n通过通配符订阅处理通用 MQTT 话题"
-      },
-      "1.0.1": {
-        "en": "initial release",
-        "de": "Erstveröffentlichung",
-        "ru": "первый выпуск",
-        "pt": "versão inicial",
-        "nl": "eerste release",
-        "fr": "première version",
-        "it": "prima versione",
-        "es": "versión inicial",
-        "pl": "pierwsze wydanie",
-        "uk": "перший випуск",
-        "zh-cn": "首次发布"
       }
     },
     "titleLang": {
