@@ -143,6 +143,10 @@
     "type": "garden",
     "compact": true,
     "connectionType": "cloud",
+    "messagebox": true,
+    "supportedMessages": {
+      "health": true
+    },
     "dataSource": "poll",
     "adminUI": {
       "config": "json"

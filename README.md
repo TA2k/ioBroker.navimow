@@ -284,6 +284,10 @@ Based on the [Navimow SDK](https://github.com/segwaynavimow/navimow-sdk) and [Na
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (typhosj) On the "Health" page of admin 8.4.0 and later, the adapter tells why it is not working: no login, or a login that could not be renewed and has to be done again
+
 ### 1.2.0 (2026-12-07)
 
 - (typhosj) A refused authorization code and a stored token without access token now say what to do: open the login link again, log in and paste the new URL

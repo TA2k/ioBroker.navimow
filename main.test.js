@@ -790,6 +790,71 @@ describe('token refresh retry', () => {
   });
 });
 
+describe('health page of admin', () => {
+  /**
+   * @param {object} [seed] the login state the findings are built from
+   * @returns {any} an adapter recording every answer it sends
+   */
+  function asked(seed = {}) {
+    return Object.assign(Object.create(Navimow.prototype), {
+      loginMissing: false,
+      tokenRefreshFailures: 0,
+      sent: /** @type {any[]} */ ([]),
+      sendTo(/** @type {any[]} */ ...args) {
+        this.sent.push(args);
+      },
+      ...seed,
+    });
+  }
+
+  it('reports nothing while the login works', () => {
+    expect(asked().healthFindings()).to.deep.equal([]);
+  });
+
+  it('reports a missing login as a configuration error', () => {
+    const [finding] = asked({ loginMissing: true }).healthFindings();
+    expect(finding).to.include({ check: 'loginMissing', severity: 'error', lens: 'config' });
+    expect(finding.title).to.have.keys('en', 'de');
+    expect(finding.message).to.have.keys('en', 'de');
+  });
+
+  it('stays quiet while the token refresh is still on its short retries', () => {
+    // Three failures in a row arm the 15-minute retry: a network outage over one refresh
+    // window looks exactly like this, and a re-login would not help.
+    expect(asked({ tokenRefreshFailures: 3 }).healthFindings()).to.deep.equal([]);
+  });
+
+  it('asks for a re-login once the refresh has reached the hourly retry', () => {
+    for (const failures of [4, 9]) {
+      const findings = asked({ tokenRefreshFailures: failures }).healthFindings();
+      expect(findings.map((/** @type {any} */ f) => f.check)).to.deep.equal(['reloginNeeded']);
+      expect(findings[0]).to.include({ severity: 'error', lens: 'config' });
+    }
+  });
+
+  it('names only the missing login when there is nothing to refresh', () => {
+    const findings = asked({ loginMissing: true, tokenRefreshFailures: 4 }).healthFindings();
+    expect(findings.map((/** @type {any} */ f) => f.check)).to.deep.equal(['loginMissing']);
+  });
+
+  it('answers getHealth to the sender with the findings', () => {
+    const fake = asked({ loginMissing: true });
+    fake.onMessage({ command: 'getHealth', from: 'system.adapter.admin.0', callback: { id: 7 }, message: { lang: 'de' } });
+    expect(fake.sent).to.have.length(1);
+    const [to, command, answer, callback] = fake.sent[0];
+    expect([to, command, callback]).to.deep.equal(['system.adapter.admin.0', 'getHealth', { id: 7 }]);
+    expect(answer.findings.map((/** @type {any} */ f) => f.check)).to.deep.equal(['loginMissing']);
+  });
+
+  it('ignores a getHealth without callback and any other message', () => {
+    const fake = asked({ loginMissing: true });
+    fake.onMessage({ command: 'getHealth', from: 'system.adapter.admin.0' });
+    fake.onMessage({ command: 'somethingElse', from: 'system.adapter.admin.0', callback: { id: 1 } });
+    fake.onMessage(null);
+    expect(fake.sent).to.deep.equal([]);
+  });
+});
+
 describe('MQTT credential refresh on close', () => {
   /**
    * @param {object} [seed] the adapter state the close handler would read

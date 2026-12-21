@@ -370,7 +370,10 @@ class Navimow extends utils.Adapter {
     this.on('ready', this.onReady.bind(this));
     this.on('stateChange', this.onStateChange.bind(this));
     this.on('unload', this.onUnload.bind(this));
+    this.on('message', this.onMessage.bind(this));
     this.deviceArray = [];
+    // No usable token at startup: the adapter does nothing until someone logs in.
+    this.loginMissing = false;
     this.json2iob = new Json2iob(this);
     this.requestClient = axios.create({
       baseURL: API_BASE_URL,
@@ -546,11 +549,13 @@ class Navimow extends utils.Adapter {
           }
         }
       } else {
+        this.loginMissing = true;
         this.log.warn(
           'The stored token holds no access token. Open the Navimow login link in the adapter settings, log in again, paste the URL from the browser address bar and save.',
         );
       }
     } else {
+      this.loginMissing = true;
       this.log.warn(
         'No token found. Open the Navimow login link in adapter settings, copy the code and paste it into the settings.',
       );
@@ -2260,6 +2265,61 @@ class Navimow extends utils.Adapter {
     this.refreshTokenTimeout && this.clearTimeout(this.refreshTokenTimeout);
     this.log.info(`Trying the token refresh again in ${Math.round(retryMs / 60000)} minute(s)`);
     this.refreshTokenTimeout = this.setTimeout(() => this.handleTokenRefresh(), retryMs);
+  }
+
+  // ---- Health page of admin ----
+
+  /**
+   * Findings for the page "Health" of admin 8.4.0 and later, the answer to its getHealth. A
+   * finding is a condition, built from what the instance already knows and gone as soon as it
+   * is no longer true. A lost connection is not one of them: admin reports `info.connection`
+   * itself. These say why, which only the adapter knows.
+   *
+   * The re-login waits for the hourly retry, about twenty minutes of failed refreshes: before
+   * that, a network outage over one refresh window is the likelier cause, and logging in again
+   * would not help.
+   *
+   * @returns {{ check: string, severity: 'error', lens: 'config', title: { en: string, de: string }, message: { en: string, de: string } }[]} the findings, empty when nothing is wrong
+   */
+  healthFindings() {
+    if (this.loginMissing) {
+      return [
+        {
+          check: 'loginMissing',
+          severity: 'error',
+          lens: 'config',
+          title: { en: 'Not logged in to Navimow', de: 'Nicht bei Navimow angemeldet' },
+          message: {
+            en: 'The adapter has no login and does nothing. Open the Navimow login link in the instance settings, log in, paste the URL from the browser address bar and save.',
+            de: 'Der Adapter hat keine Anmeldung und tut nichts. In den Instanz-Einstellungen den Navimow-Anmeldelink öffnen, anmelden, die URL aus der Adresszeile des Browsers einfügen und speichern.',
+          },
+        },
+      ];
+    }
+    if (this.tokenRefreshFailures >= TOKEN_REFRESH_RETRY_MS.length) {
+      return [
+        {
+          check: 'reloginNeeded',
+          severity: 'error',
+          lens: 'config',
+          title: { en: 'Navimow login expired', de: 'Navimow-Anmeldung abgelaufen' },
+          message: {
+            en: 'The login could not be renewed for more than 20 minutes. If the internet connection works, it has expired: open the Navimow login link in the instance settings, log in, paste the URL from the browser address bar and save.',
+            de: 'Die Anmeldung ließ sich seit über 20 Minuten nicht erneuern. Funktioniert die Internetverbindung, ist sie abgelaufen: In den Instanz-Einstellungen den Navimow-Anmeldelink öffnen, anmelden, die URL aus der Adresszeile des Browsers einfügen und speichern.',
+          },
+        },
+      ];
+    }
+    return [];
+  }
+
+  /**
+   * @param {ioBroker.Message} obj
+   */
+  onMessage(obj) {
+    if (obj?.command === 'getHealth' && obj.callback) {
+      this.sendTo(obj.from, obj.command, { findings: this.healthFindings() }, obj.callback);
+    }
   }
 
   // ---- REST API ----
